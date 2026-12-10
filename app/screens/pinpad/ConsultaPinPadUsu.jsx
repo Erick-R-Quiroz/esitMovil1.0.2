@@ -83,7 +83,7 @@ const ConsultaPinPadUsu = ()  => {
       .then(response => response.json())
       .then(res => {
         setLoading(false);
-        //console.log("respuesta",res);
+        //console.log("Respuesta consulta pin pad Usu: ",res);
         setTimeout(() => {
             if (res.desc_error_banco || res.respuesta_sistema) {
               Alert.alert(

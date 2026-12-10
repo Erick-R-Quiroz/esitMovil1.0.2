@@ -78,7 +78,7 @@ const ComprobarTenenciaUsu = () => {
           return;
         }
         setLoading(false);
-        //console.log(res);
+        //console.log("Respuesta recalculo tenencia Usu",res);
         setTimeout(() => {
             if (res.placa_duplicada === 'SI') {
               AbrirVentanaParams(navigation, 'PlacasDuplicadasUsu',
@@ -111,9 +111,9 @@ const ComprobarTenenciaUsu = () => {
     postRecalculo(params, sesion_id);
   };
 
-  const post = (params, sesion_id) => {
+  const post = (params,eparams, sesion_id) => {
     //realiza el metodo que trae los datos del adeudo
-    const e_params = CryptoJS.HmacSHA256(params, '#Y2.3U86!zKOCk;=C87}1%fP=sFi2^4js9zA~"hxtp4pl58!8rZzSr_5LR6.0Xf0u7:80)n2aYy1kW}&^@~e$5R@K#cEHd7@n03O!3ra):)n9M>d6k9FVfo,-9)8');
+    const e_params = CryptoJS.HmacSHA256(eparams, '#Y2.3U86!zKOCk;=C87}1%fP=sFi2^4js9zA~"hxtp4pl58!8rZzSr_5LR6.0Xf0u7:80)n2aYy1kW}&^@~e$5R@K#cEHd7@n03O!3ra):)n9M>d6k9FVfo,-9)8');
     setLoading(true);
     fetch(
       url_esit +
@@ -130,7 +130,6 @@ const ComprobarTenenciaUsu = () => {
       },
     )
       .then(response => {
-        //console.log("respuesta: ",response);
         if (response.status === 404) {
           Alert.alert('Error', 'Por favor, actualice a la versión más reciente de esta aplicación para continuar.');
           return null;
@@ -149,7 +148,7 @@ const ComprobarTenenciaUsu = () => {
           setLoading(false);
           return;
         }
-        //console.log('Respuesta: ',res);
+        //console.log('Respuesta tenencia Usu: ',res);
         const data = res;
         setLoading(false);
         setTimeout(() => {
@@ -159,11 +158,11 @@ const ComprobarTenenciaUsu = () => {
               'Usted tiene trámites que ya no se encuentran vigentes, si ya ha realizado el pago le pedimos por favor que espere al menos dos días hábiles para que se encuentre reflejado el pago, ya que si continúa con esta acción estos trámites se recalcularán y tendrán nuevos montos a pagar, posiblemente mayores.\n\n ¿Realmente desea recalcular sus trámites que ya no se encuentran vigentes?',
               [
                 {
-                  text: 'Ok',
+                  text: 'Si',
                   onPress: () => submitRecalculo(params, sesion_id),
                 },
                 {
-                  text: 'Cancel',
+                  text: 'No',
                   onPress: () => console.log('.'),
                 },
               ],
@@ -209,8 +208,12 @@ const ComprobarTenenciaUsu = () => {
     if (num_placa.trim().length > 0) {
       let params = {
         placa: num_placa.toUpperCase(),
+        validar_vehiculo: 'SI'
       };
-      post(ordenarParametros(params), cookie);
+      let eparams = {
+        placa: num_placa.toUpperCase(),
+      };
+      post(ordenarParametros(params),ordenarParametros(eparams), cookie);
     } else {
       Alert.alert('Datos Incompletos', 'Debe capturar la referencia', [
         {text: 'OK'},

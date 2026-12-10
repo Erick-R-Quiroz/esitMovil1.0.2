@@ -164,7 +164,7 @@ const DetallesPagoTarjetaUsu = ({route}) => {
     )
       .then(response => response.json())
       .then(res => {
-        //console.log("respuesta: ",res);
+        //console.log("Respuesta guardar ticket Usu: ",res);
         setLoading(false);
         setTimeout(() => {
           Alert.alert('Mensaje', res.desc_error);
@@ -195,7 +195,7 @@ const DetallesPagoTarjetaUsu = ({route}) => {
       })
       .catch(err => {
       Alert.alert('Error','No se pudo obtener la foto, inténtelo de nuevo.');
-      console.log(err)
+      //console.error(err)
       });*/
       if (Platform.OS == 'ios') {
         try {
@@ -315,7 +315,7 @@ const DetallesPagoTarjetaUsu = ({route}) => {
     setBuscarImpresora(true);
     await StarPRNT.portDiscovery('All')
     .then(res => {
-      //console.log("respuestaImpresora: ",res);
+      //console.log("respuesta Impresora: ",res);
       setBuscarImpresora(false);
       setImprimiendo(true);
       StarPRNT.print('EscPosMobile', datosTicket(), res[0].portName)

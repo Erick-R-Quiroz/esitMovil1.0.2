@@ -35,7 +35,10 @@ const ObtenerComprobante = ({route}) => {
   const [mostrarComprobante, setMostrarComprobante] = useState(false); //Mostrar comprobante de pagos
   const [mostrarBeneficios, setMostrarBeneficios] = useState(false); //Mostrar hoja de beneficios
   const [mostrarTarjetaCir, setMostrarTarjetaCir] = useState(false); //Mostrar tarjeta de circulacion (no se ocupa)
+  const [keyDocumento, setKeyDocumento] = useState(0);
   const [urlsOk, setUrlsOk] = useState(false);
+  
+
 
 //----
   useEffect(() => {
@@ -103,9 +106,9 @@ const ObtenerComprobante = ({route}) => {
 
 
   const verDescargarComprobante = () => {
-
     return (
         <MostrarDocto
+          key={keyDocumento}
           urlDocumento={urlComprobante}
           nombreArchivo={
             'DecISTUVhgo' +
@@ -121,6 +124,7 @@ const ObtenerComprobante = ({route}) => {
   const verDescargarBeneficios = () => {
     return (
         <MostrarDocto
+          key={keyDocumento}
           urlDocumento={urlBeneficios}
           nombreArchivo={
             'BeneficiosHGO' +
@@ -136,6 +140,7 @@ const ObtenerComprobante = ({route}) => {
   const verDescargarTarjetaCir = () => {
     return (
         <MostrarDocto
+          key={keyDocumento}
           urlDocumento={urlTarjetaCir}
           nombreArchivo={
             'TarjetaCircHGO' +
@@ -167,7 +172,8 @@ const ObtenerComprobante = ({route}) => {
           botonStyle={{width: '95%'}}
           onPress={() => {
             urlComprobante !== ''
-            ? ( setMostrarComprobante(true),
+            ? ( setKeyDocumento(prev => prev + 1),
+                setMostrarComprobante(true),
                 setMostrarBeneficios (false),
                 setMostrarTarjetaCir(false)
             )
@@ -189,6 +195,7 @@ const ObtenerComprobante = ({route}) => {
           onPress={() => {
             urlBeneficios !== ''
             ? (
+              setKeyDocumento(prev => prev + 1),
               setMostrarComprobante(false),
               setMostrarBeneficios(true),
               setMostrarTarjetaCir (false)

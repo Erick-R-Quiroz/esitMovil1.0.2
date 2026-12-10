@@ -192,6 +192,7 @@ const DetallesTenenciaUsu = ({route}) => {
     )
     .then(response => response.text())
     .then(res => {
+      //console.log("Respuesta validar persona Usu:", res);
       setLoading(false);
       setTimeout(() => {
         const response = JSON.parse( //para separar los datos importantes (trae codigo script, no se necesita)
@@ -201,7 +202,7 @@ const DetallesTenenciaUsu = ({route}) => {
           Alert.alert('Mensaje', response.alerta);
         } else {
           const {tipo_persona} = route.params;
-          //console.log("data actual:", dataRef.current);
+          //console.log("data actual tenencia Usu:", dataRef.current);
           let newData = [...dataRef.current];
 
           const index = newData.findIndex(item => { //da un valor dependiendo de el tipo de persona
@@ -253,7 +254,7 @@ const DetallesTenenciaUsu = ({route}) => {
           setLoading(false);
           return;
         }
-        //console.log('Respuesta: ', res);
+        //console.log('Respuesta generar referencia tenencia Usu: ', res);
         if (JSON.stringify(res) == '{}' || res.NUM_REFERENCIA === '') {
           setLoading(false);
           Alert.alert(

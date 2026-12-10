@@ -134,7 +134,7 @@ const PagoTarjetaUsu = ({route}) => {
     )
       .then(response => response.json())
       .then(res => {
-        //console.log(res);
+        //console.log("Respuesta pago tarjeta tenencia Usu: ",res);
         setLoading(false);
         setTimeout(() => {
           if (res.respuesta_banco === 'error') {
@@ -210,7 +210,7 @@ const PagoTarjetaUsu = ({route}) => {
                   id_control: tipo === 'contribuyente' ? 0 : Number(id_control),
                   cobro_contribuyente: tipo === 'contribuyente' ? 'si' : '',
                 };
-                //console.log("json_envio: ",JSON.stringify(json_envio));
+                //console.log("json_envio pago tarjeta: ",JSON.stringify(json_envio));
                 let params = {
                   json_envio: JSON.stringify(json_envio), //metemos la informacion en json_envio para los parametros
                 };

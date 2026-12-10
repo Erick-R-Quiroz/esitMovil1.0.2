@@ -88,7 +88,7 @@ const CustomDrawerContent = (props) => {
             icon= {() => <Icon color={colores.BASE_3} size={20} name={'document-text'}/>}
             onPress={() => props.navigation.navigate('Privacidad')}
           />
-          <Text style={styles.version}>eSIT Móvil+ (Versión 1.0.1)</Text>
+          <Text style={styles.version}>eSIT Móvil+ (Versión 1.0.2)</Text>
         </View>
       </View>
     </DrawerContentScrollView>

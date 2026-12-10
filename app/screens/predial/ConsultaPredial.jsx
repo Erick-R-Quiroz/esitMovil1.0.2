@@ -10,7 +10,6 @@ import React, {useState, useEffect,useRef} from 'react';
 import {
   View,
   Text,
-  Image,
   Alert,
   Keyboard,
   Platform,
@@ -120,7 +119,7 @@ const ConsultaPredial = () => {
     )
       .then(response => response.json())
       .then(res => {
-        console.log(`Respuesta Municipio: ${JSON.stringify(res)}`);
+        //console.log(`Respuesta Municipio predial: ${JSON.stringify(res)}`);
         setTimeout(() => {
           const listaMunicipios = res.map(muni => ({
             label: muni.desc_asentamiento,
@@ -167,7 +166,7 @@ const ConsultaPredial = () => {
           setLoading(false);
           return;
         }
-        //console.log(`Respuesta: ${JSON.stringify(res)}`);
+        //console.log(`Respuesta consulta predial: ${JSON.stringify(res)}`);
         setLoading(false);
         setTimeout(() => {
           const data = res;

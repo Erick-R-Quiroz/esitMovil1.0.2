@@ -61,7 +61,7 @@ const Home = ({ navigation }) => {
 //Se ejecuta al inicio, se consiguen todos los datos
 useEffect(() => {
   /*let params = {
-    version: "1.0.1"
+    version: "1.0.2"
   };*/
   //MenuPrincipal(ordenarParametros(params)).then(
   MenuPrincipal().then(

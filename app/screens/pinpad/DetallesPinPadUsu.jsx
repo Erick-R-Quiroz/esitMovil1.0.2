@@ -42,7 +42,7 @@ const DetallesPinPadUsu = ({route}) => {
     if (Platform.OS === 'android') {
       //console.log("android Version: ",Number(Platform.Version));
       const granted = await permisoImpresora(Number(Platform.Version));
-      //console.log("granted: ",granted);
+      //console.log("permisos Imprimir: ",granted);
       setPermisos(granted);
     }
   };
@@ -167,7 +167,7 @@ const DetallesPinPadUsu = ({route}) => {
     setBuscarImpresora(true);
     await StarPRNT.portDiscovery('All')
     .then(res => {
-      //console.log("respuestaImpresora: ",res);
+      //console.log("respuesta Impresora: ",res);
       setBuscarImpresora(false);
       setImprimiendo(true);
       StarPRNT.print('EscPosMobile', datosTicket(), res[0].portName)
@@ -178,7 +178,7 @@ const DetallesPinPadUsu = ({route}) => {
         }, 100);
       })
       .catch(error => { //Dispositivo emparejado pero no conectado
-        //console.log('error:', error);
+        //console.error('error impresora:', error);
         setImprimiendo(false);
         setTimeout(() => {
           Alert.alert('Error', 'Error al imprimir. Verifique que la impresora SM-T300i esté encendida y conectada.');
@@ -188,7 +188,7 @@ const DetallesPinPadUsu = ({route}) => {
     .catch(e => { //Bluetooth apagado/no vinculado
       setBuscarImpresora(false);
       setImprimiendo(false);
-      //console.log("error: ",e);
+      //console.error("error imprimir ticket pin pad: ",e);
       setTimeout(() => {
         Alert.alert(
           'Error',

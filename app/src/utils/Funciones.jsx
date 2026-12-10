@@ -2,7 +2,7 @@ import {PermissionsAndroid,Platform} from 'react-native';
 
 //Agregar 2 decimales, coma cada 3  y signo de $
 export const price = (numero) => {
-  return '$ ' + numero.toLocaleString('es-MX', {
+  return '$ ' + Number(numero).toLocaleString('es-MX', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });

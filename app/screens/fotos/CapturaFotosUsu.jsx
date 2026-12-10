@@ -65,6 +65,7 @@ const CapturaFotosUsu = ()  => {
           setLoading(false);
           return;
         }
+        //console.log("Respuesta consultar fotos: ",res);
         setLoading(false);
         setTimeout(() => {
           if (res.alerta) {

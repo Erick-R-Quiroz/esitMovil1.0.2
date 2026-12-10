@@ -6,7 +6,7 @@
  * -----------------------------------------------------------------*
 */
 
-import React, { useState, useRef, useEffect} from 'react';
+import React, { useState, useRef, useEffect, useCallback} from 'react';
 import {
   Text,
   View,
@@ -25,6 +25,8 @@ import { runOnJS } from 'react-native-reanimated';
 import { height, width } from 'react-native-dimension';
 import { AbrirVentana } from '../../navigation/NavigationUtils';
 import { GestureHandlerRootView, GestureDetector, Gesture } from 'react-native-gesture-handler';
+import { useFocusEffect } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import HomeNews from './HomeNews';
 import HomeModal from './HomeModal';
@@ -40,19 +42,27 @@ import { ordenarParametros } from '../../src/utils/Funciones';
 import {PruebaBotones, MenuPrincipal} from '../../src/api/ValoresHome';
 
 
-const HomeUsu = ({ navigation }) => {
+const HomeUsu = ({ navigation, route }) => {
+//Visibilidad
   const [modal, setModal] = useState(false); //Visibilidad del modal
-  const [opciones, setOpciones] = useState([]); //Las opciones que tiene un elemento
-  const botonActual = useRef({}); //Guarda la informacion del boton actual
-  const [menuF, setMenuF] = useState(''); //Menu Footer
+  const [menuF, setMenuF] = useState(''); //Saber si hay un submenu abierto
   const [submenuY, setSubmenuY]= useState (0); //Posicion del boton del menu footer para el submenu
-  const [textoNews, setTextoNews] = useState(''); //El texto de News
-  //const [urlNews, setUrlNews] = useState(''); //URl para la parte de noticias
-  const [elementosPorColumna, setElementosPorColumna] = useState(0); //Los elementos que habra por columna
   const [tamanoMenu, setTamanoMenu] = useState(0); //Tamaño del menu en la pantalla
+//Armar los botones  
+  const botonActual = useRef({}); //Guarda la informacion del boton actual
+  const [opciones, setOpciones] = useState([]); //Las opciones que tiene un elemento
+  const [elementosPorColumna, setElementosPorColumna] = useState(0); //Los elementos que habra por columna
+//Valores de respuesta  
   const [botones, setBotones] = useState([]); //los elementos y botones que se consiguen
   const [funcionesSub, setFuncionesSub] = useState([]); //los elementos para el submenu
+  const [textoNews, setTextoNews] = useState(''); //El texto de News
+  //const [urlNews, setUrlNews] = useState(''); //URl para la parte de noticias
   const [consejos, setConsejos] = useState([]); //los consejos que se obtienen
+  const [mensajes, setMensajes] = useState(false); //mensajes en su bandeja
+//Para la capsula
+  const [menuDoble, setMenuDoble] = useState(false); //Si hay menu de contribuyente y usuario
+  const [menuUsuario, setMenuUsuario] = useState(true); //Saber si se muestran las opciones de Usuario
+  const [alertaBotones, setAlertaBotones] = useState(false); //Si la alerta de no botones ya fue mostrada
 
   const colores = TemaColor();
   const styles = createStyles(colores);
@@ -67,10 +77,9 @@ const HomeUsu = ({ navigation }) => {
 useEffect(() => {
    let params = {
     codigo_estatal : id_usuario,
-    //version: "1.0.1"
   };
-  //MenuPrincipal(ordenarParametros(params)).then(
-  PruebaBotones().then(
+  MenuPrincipal(ordenarParametros(params)).then(
+  //PruebaBotones().then(
     (dataBotones) => {
         if(dataBotones.alerta){
           Alert.alert(
@@ -85,6 +94,12 @@ useEffect(() => {
           setTextoNews(dataBotones.noticias);
           //setUrlNews(dataBotones.noticias_url);
           setConsejos(JSON.parse(dataBotones.consejos));
+          if (dataBotones.mensajes){
+            setMensajes(true);
+          }
+          if (dataBotones.menuDoble){
+            setMenuDoble(true);
+          }
         }
     },
     (error) => {
@@ -94,10 +109,51 @@ useEffect(() => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
 },[]);
 
-  //Botones Principales (Elementos)
-  const elementos = botones.filter(btn => btn.elemento === btn.id);
-  //Botones Secundarios (Tareas)
-  const tareas = botones.filter(btn => btn.elemento != btn.id);
+//---- Configuracion del menu -- 
+
+  //Cuando se tiene el teclado y se preciona fuera de el
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
+      //console.log('Teclado abierto');
+      //aqui quitar la visibilidad de algunos elementos, ojala no tenga que pasar esos elementos
+    });
+
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+      controlMenuHeader.current?.close();
+      setTimeout(() => {
+        controlMenuHeader.current?.blur?.();
+      }, 50);
+    });
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+
+  //GESTO DE ACERCAR Y ALEJAR ZOOM
+  const gestoPinch = Gesture.Pinch().onEnd((e) => {
+    if (e.scale > 1.3) {
+      runOnJS(acercarZoom)();
+    } else if (e.scale < 0.6) {
+      runOnJS(alejarZoom)();
+    }
+  });
+
+  //Para ver si el boton de mensajes pendientes va a desactivarse
+  useFocusEffect(
+    useCallback(() => {
+      const revisarBuzon = async () => {
+        const estado = await AsyncStorage.getItem('BOTON_MENSAJES');
+        if (estado === 'falso') {
+          setMensajes(false);
+          await AsyncStorage.removeItem('BOTON_MENSAJES');
+        }
+      };
+
+      revisarBuzon();
+    }, [])
+  );
 
   //Cerrar submenus abiertos
   const menuAbierto = (nombreMenu) => {
@@ -108,27 +164,7 @@ useEffect(() => {
     }
   };
 
-  //Cuando se tiene el teclado y se preciona fuera de el
-useEffect(() => {
-  const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
-    //console.log('Teclado abierto');
-    //aqui quitar la visibilidad de algunos elementos, ojala no tenga que pasar esos elementos
-  });
-
-  const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
-    controlMenuHeader.current?.close();
-    setTimeout(() => {
-      controlMenuHeader.current?.blur?.();
-    }, 50);
-  });
-
-  return () => {
-    showSubscription.remove();
-    hideSubscription.remove();
-  };
-}, []);
-
-  //Medir el ancho del menu para ver que tamaño tiene disponible
+  //Medir la altura del menu para ver que tamaño tiene disponible
   const medirTamanoMenu = (event) => {
     const { height } = event.nativeEvent.layout;
     if (tamanoMenu === 0) {
@@ -139,10 +175,30 @@ useEffect(() => {
   //Para saber cuantos botones tiene que poner por columna
   useEffect(() => {
     if(tamanoMenu !== 0){
-      const elementosCol = Math.floor((tamanoMenu - 50) / (botonTamano + letraTamano + 40));
+      const elementosCol = Math.floor((tamanoMenu - 50) / (botonTamano + letraTamano + 45));
       setElementosPorColumna(elementosCol);
     }
   }, [tamanoMenu,botonTamano,letraTamano]);
+
+  //---- Configuracion de Botones --
+  
+  //Botones Principales (Elementos)
+  const elementos = botones.filter(btn => btn.elemento === btn.id && (menuDoble ? (menuUsuario ? btn.rol != 2 : btn.rol == 2) : (true)));
+  //Botones Secundarios (Tareas)
+  const tareas = botones.filter(btn => btn.elemento != btn.id && (menuDoble ? (menuUsuario ? btn.rol != 2 : btn.rol == 2) : (true)));
+
+  //Alerta para los usuarios que no tienen botones en su menu de usuarios
+  useEffect(() => { 
+    if (elementos.length === 0 && menuDoble && !alertaBotones) {
+      Alert.alert(
+        'Atención',
+        'No hay opciones disponibles para este menú.',
+      );
+      setAlertaBotones(true);
+    } else if (elementos.length != 0 && menuDoble && alertaBotones){
+      setAlertaBotones(false);
+    }
+  }, [elementos, menuDoble, alertaBotones]);
 
   //Busca los elementos y los ordena por columnas
   const ordenarColumnas = (elementosBoton, tamanoColumna) => {
@@ -157,16 +213,6 @@ useEffect(() => {
   };
   const columnasElementos = ordenarColumnas(elementos, elementosPorColumna);
 
-  //GESTO DE ACERCAR Y ALEJAR ZOOM
-  const gestoPinch = Gesture.Pinch().onEnd((e) => {
-    if (e.scale > 1.3) {
-      runOnJS(acercarZoom)();
-    } else if (e.scale < 0.6) {
-      runOnJS(alejarZoom)();
-    }
-  });
-
-  //Buscar Opciones para mostrar Modal --------
   const buscarFunTarea = (button) => {
     //Para cargar los Botones al estar la pantalla completa
         const funTarea = botones.filter(btn => (btn.elemento === button.id) && (btn.accion != null));
@@ -210,6 +256,8 @@ useEffect(() => {
       <HomeHeader
         menuAbierto = {menuAbierto}
         tareas = {tareas}
+        mensajes = {mensajes}
+        setMensajes = {setMensajes}
         controlMenuHeader = {controlMenuHeader}
         sesion={true}
       />
@@ -268,6 +316,9 @@ useEffect(() => {
         sesion={true}
         sub1={funcionesSub[0]}
         sub2={funcionesSub[1]}
+        menuDoble = {menuDoble}
+        menuUsuario = {menuUsuario}
+        setMenuUsuario = {setMenuUsuario}
       />
       <HomeNews 
         texto = {textoNews} 
@@ -304,7 +355,7 @@ const createStyles = (colores) => StyleSheet.create({
   },
   buttonMargin: {
     backgroundColor: 'transparent',
-    marginBottom: 40,
+    marginBottom: 45,
   },
   button: {
     backgroundColor:'transparent',

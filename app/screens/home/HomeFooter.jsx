@@ -21,7 +21,7 @@ import TemaColor from '../../hooks/TemaColor';
 import { AbrirVentana } from '../../navigation/NavigationUtils';
 
 
-const HomeFooter = ({menuAbierto,setSubmenuY,sesion,sub1,sub2}) => {
+const HomeFooter = ({menuAbierto, setSubmenuY, sesion, sub1, sub2, menuDoble, menuUsuario, setMenuUsuario}) => {
   const colores = TemaColor();
   const styles = createStyles(colores);
   const navigation = useNavigation();
@@ -31,80 +31,93 @@ const HomeFooter = ({menuAbierto,setSubmenuY,sesion,sub1,sub2}) => {
 
   return (
   <TouchableWithoutFeedback  onPress={() => menuAbierto('')}>
-      <View style={styles.container}>
+    <View style={styles.container}>
+
+      {sesion && menuDoble && (
         <Pressable
-          ref={botonRefT}
-          onPress={() => {menuAbierto('Tamano'),
+          onPress={() => {setMenuUsuario(prev => !prev)}}
+          style={({ pressed }) => [
+            {alignItems : 'center'},
+            {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
+          ]}
+        >
+          <Icon name={menuUsuario ? "person-outline" : "grid-outline"} size={24} color={menuUsuario ? "green" : colores.TEXTO} />
+          <Text style={styles.text}>{menuUsuario ? "Cápsula" : "Servicios"}</Text>
+        </Pressable>
+      )}
+
+      <Pressable
+        ref={botonRefT}
+        onPress={() => {menuAbierto('Tamano'),
           botonRefT.current?.measureInWindow((y) => {
             setSubmenuY(y);
           });
-          }}
-          style={({ pressed }) => [
-            {alignItems : 'center'},
-            {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
-          ]}
-        >
-          <Image
-            source={require('../../assets/images/tamano.png')}
-            style={styles.imageIcon}
-          />
-          <Text style={styles.text}> Tamaño</Text>
-        </Pressable>
+        }}
+        style={({ pressed }) => [
+          {alignItems : 'center'},
+          {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
+        ]}
+      >
+        <Image
+          source={require('../../assets/images/tamano.png')}
+          style={styles.imageIcon}
+        />
+        <Text style={styles.text}> Tamaño</Text>
+      </Pressable>
 
       {sesion ? (
-        <Pressable
-          ref={botonRefF}
-          onPress={() => {
-            menuAbierto('Favoritos');
-            botonRefF.current?.measureInWindow((y) => {
-              setSubmenuY(y-20);
-            });
-          }}
-          style={({ pressed }) => [
-            {alignItems : 'center'},
-            {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
-          ]}
-        >
-          <Icon name="heart-outline" size={24} color={colores.TEXTO}/>
-          <Text style={styles.text}>Favoritos</Text>
-        </Pressable>
-      ): (        
-        <Pressable
-          onPress={() => {AbrirVentana(navigation, 'ConsultaTenencia');menuAbierto('');}}
-          style={({ pressed }) => [
-            {alignItems : 'center'},
-            {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
-          ]}
-        >
-          <Icon name="car-outline" size={24} color={colores.TEXTO} />
-          <Text style={styles.text}>Tenencia</Text>
-        </Pressable>
+          <Pressable
+            ref={botonRefF}
+            onPress={() => {
+              menuAbierto('Favoritos');
+              botonRefF.current?.measureInWindow((y) => {
+                setSubmenuY(y - (menuDoble ? 105 : 20));
+              });
+            }}
+            style={({ pressed }) => [
+              {alignItems : 'center'},
+              {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
+            ]}
+          >
+            <Icon name="heart-outline" size={24} color={colores.TEXTO}/>
+            <Text style={styles.text}>Favoritos</Text>
+          </Pressable>
+        ): (
+          <Pressable
+            onPress={() => {AbrirVentana(navigation, 'ConsultaTenencia');menuAbierto('');}}
+            style={({ pressed }) => [
+              {alignItems : 'center'},
+              {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
+            ]}
+          >
+            <Icon name="car-outline" size={24} color={colores.TEXTO} />
+            <Text style={styles.text}>Tenencia</Text>
+          </Pressable>
       )}
 
-
       {!sesion ? (
-        <Pressable
-          onPress={() => {AbrirVentana(navigation, 'ConsultaPredial'); menuAbierto('');}}
-          style={({ pressed }) => [
-            {alignItems : 'center'},
-            {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
-          ]}
-        >
-          <Icon name="business-outline" size={24} color={colores.TEXTO} />
-          <Text style={styles.text}>Predial</Text>
-        </Pressable>
-      ): (
+          <Pressable
+            onPress={() => {AbrirVentana(navigation, 'ConsultaPredial'); menuAbierto('');}}
+            style={({ pressed }) => [
+              {alignItems : 'center'},
+              {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
+            ]}
+          >
+            <Icon name="business-outline" size={24} color={colores.TEXTO} />
+            <Text style={styles.text}>Predial</Text>
+          </Pressable>
+        ): (
         sub1 ? (
-        <Pressable
-          onPress={() => {AbrirVentana(navigation, sub1.accion);menuAbierto('');}}
-          style={({ pressed }) => [
-            {alignItems : 'center'},
-            {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
-          ]}
-        >
-          <Icon name= {sub1.imagen} size={24} color={colores.TEXTO} />
-          <Text style={styles.text}>{sub1.title}</Text>
-        </Pressable>
+          <Pressable
+            onPress={() => {AbrirVentana(navigation, sub1.accion);menuAbierto('');}}
+            style={({ pressed }) => [
+              {alignItems : 'center'},
+              {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
+            ]}
+          >
+            <Icon name= {sub1.imagen} size={24} color={colores.TEXTO} />
+            <Text style={styles.text}>{sub1.title}</Text>
+          </Pressable>
         ) : (
           <Pressable
             style={({ pressed }) => [
@@ -112,46 +125,48 @@ const HomeFooter = ({menuAbierto,setSubmenuY,sesion,sub1,sub2}) => {
               {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
             ]}
           >
-            <Icon name="help-circle" size={27} color={colores.TEXTO} />
+            <Icon name="help-circle-outline" size={27} color={colores.TEXTO}/>
           </Pressable>
         )
       )}
 
       {!sesion ? (
-        <Pressable
-          onPress={() => {AbrirVentana(navigation, 'ConsultaReferencia'); menuAbierto('');}}
-          style={({ pressed }) => [
-            {alignItems : 'center'},
-            {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
-          ]}
-        >
-          <Icon name="receipt-outline" size={24} color={colores.TEXTO} />
-          <Text style={styles.text}>Referencias</Text>
-        </Pressable>
-      ): (
-        sub2 ? (
           <Pressable
-            onPress={() => {AbrirVentana(navigation, sub2.accion);menuAbierto('');}}
+            onPress={() => {AbrirVentana(navigation, 'ConsultaReferencia'); menuAbierto('');}}
             style={({ pressed }) => [
               {alignItems : 'center'},
               {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
             ]}
           >
-            <Icon name={sub2.imagen} size={24} color={colores.TEXTO} />
-            <Text style={styles.text}>{sub2.title}</Text>
+            <Icon name="receipt-outline" size={24} color={colores.TEXTO} />
+            <Text style={styles.text}>Referencias</Text>
           </Pressable>
+        ): (menuDoble ? (
+          null
         ) : (
-          <Pressable
-            style={({ pressed }) => [
-              {alignItems : 'center'},
-              {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
-            ]}
-          >
-            <Icon name="help-circle" size={27} color={colores.TEXTO} />
-          </Pressable>
+          sub2 ? (
+            <Pressable
+              onPress={() => {AbrirVentana(navigation, sub2.accion);menuAbierto('');}}
+              style={({ pressed }) => [
+                {alignItems : 'center'},
+                {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
+              ]}
+            >
+              <Icon name={sub2.imagen} size={24} color={colores.TEXTO} />
+              <Text style={styles.text}>{sub2.title}</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              style={({ pressed }) => [
+                {alignItems : 'center'},
+                {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
+              ]}
+            >
+              <Icon name="help-circle-outline" size={27} color={colores.TEXTO}/>
+            </Pressable>
+          )
         )
-      )}  
-    
+      )}
     </View>
   </TouchableWithoutFeedback>
 
@@ -174,7 +189,7 @@ const createStyles = (colores) => StyleSheet.create({
     zIndex: 100,
   },
   text: {
-    fontSize: 13,
+    fontSize: 12,
     color: colores.TEXTO,
   },
   imageIcon: {

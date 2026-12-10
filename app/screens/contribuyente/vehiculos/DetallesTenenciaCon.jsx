@@ -141,7 +141,7 @@ const DetallesTenenciaCon = ({route}) => {
 
   const postReferencia = (params, sesion_id) => {
     //hace la peticion de una referencia en caso de que no tenga una
-    //console.log('Parámetros: ',params,);
+    //console.log('Parámetros: ',params);
     setLoading(true);
     fetch(
       url_esit +

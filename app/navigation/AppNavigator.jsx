@@ -39,6 +39,15 @@ import DetallesTurnoUsu from '../screens/turnos/DetallesTurnoUsu';
 import MisVehiculosCon from '../screens/contribuyente/vehiculos/MisVehiculosCon';
 import DatosVehiculoCon from '../screens/contribuyente/vehiculos/DatosVehiculoCon';
 import DetallesTenenciaCon from '../screens/contribuyente/vehiculos/DetallesTenenciaCon';
+import MensajesPendientesCon from '../screens/contribuyente/mensajes/MensajesPendientesCon';
+import SituacionFiscalCon from '../screens/contribuyente/situacionFiscal/SituacionFiscalCon';;
+import ObtenerPDF from '../src/components/ObtenerPDF';
+import PagosPendientesCon from '../screens/contribuyente/pagosPendientes/PagosPendientesCon';
+import DetallesTramiteCon from '../screens/contribuyente/pagosPendientes/DetallesTramiteCon';
+import PagarTramiteCon from '../screens/contribuyente/pagosPendientes/PagarTramiteCon';
+import ConsultarPagosRealizadosCon from '../screens/contribuyente/pagosRealizados/ConsultarPagosRealizadosCon';
+import TablaPagosRealizadosCon from '../screens/contribuyente/pagosRealizados/TablaPagosRealizadosCon';
+
 import Ubicacion from '../screens/Ubicacion';
 import ClaveAcceso from '../screens/ClaveAcceso';
 import AvisoPrivacidad from '../screens/AvisoPrivacidad';
@@ -84,7 +93,15 @@ function ListAppContainer() {
       <AppNavigator.Screen name='MisVehiculosCon' component={MisVehiculosCon}/>
       <AppNavigator.Screen name='DetallesTenenciaCon' component={DetallesTenenciaCon}/>
       <AppNavigator.Screen name='DatosVehiculoCon' component={DatosVehiculoCon}/>
-      {/*Contribuyentes*/}
+      <AppNavigator.Screen name='MensajesPendientesCon' component={MensajesPendientesCon} />
+      <AppNavigator.Screen name='SituacionFiscalCon' component={SituacionFiscalCon} />
+      <AppNavigator.Screen name='ObtenerPDF' component={ObtenerPDF} />
+      <AppNavigator.Screen name='PagosPendientesCon' component={PagosPendientesCon} />
+      <AppNavigator.Screen name='DetallesTramiteCon' component={DetallesTramiteCon} />
+      <AppNavigator.Screen name='PagarTramiteCon' component={PagarTramiteCon} />
+      <AppNavigator.Screen name='ConsultarPagosRealizadosCon' component={ConsultarPagosRealizadosCon} />
+      <AppNavigator.Screen name='TablaPagosRealizadosCon' component={TablaPagosRealizadosCon} />
+
       <AppNavigator.Screen name='Ubicacion' component={Ubicacion}/>
       <AppNavigator.Screen name='ClaveAcceso' component={ClaveAcceso}/>
       <AppNavigator.Screen name='AvisoPrivacidad' component={AvisoPrivacidad}/>

@@ -52,7 +52,7 @@ const DatosReferencia = ({route}) => {
 
 //----
   const anioVigencia = fecha_vigencia.split("/")[2]; 
-  //console.log("AÑO PAGO: ",anioVigencia.slice(2));
+  //console.log("ANIO PAGO: ",anioVigencia.slice(2));
 
   if (fechaHoy.getFullYear().toString().slice(2,4) === anioVigencia.slice(2)) {
     fechaComprobante = true;
@@ -248,7 +248,7 @@ const DatosReferencia = ({route}) => {
           //console.log('El usuario no acepto Compartir');
         }
       } catch (error) {
-        //console.log('Error al guardar o compartir la imagen:', error.message);
+        //console.error('Error al guardar o compartir la imagen:', error.message);
         Alert.alert(
           'Error',
           `No fue posible guardar o compartir la imagen: ${error.message}`,
@@ -264,7 +264,7 @@ const DatosReferencia = ({route}) => {
       .capture()
       .then(datos => {
         //toma la captura
-        //console.log(datos);
+        //console.log("Datos imagen referencia: ",datos);
         //Se agrega este código al cambiar la libreria CameraRoll
         guardarImagen(datos);
         setTakingPhoto(false);

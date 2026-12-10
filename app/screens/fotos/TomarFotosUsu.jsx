@@ -83,7 +83,7 @@ const TomarFotosUsu = ({route}) => {
     )
       .then(response => response.json())
       .then(res => {
-        //console.log(res);
+        //console.log("Respuesta guardar foto Usu: ",res);
         let data = res;
         setLoading(false);
         setTimeout(() => {

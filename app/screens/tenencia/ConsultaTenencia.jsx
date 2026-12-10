@@ -77,6 +77,7 @@ const ConsultaTenencia = () => {
       }
       setLoading(false);
       setTimeout(() => {
+        //console.log("res",res);
         if (res.mensaje) {
           Alert.alert('Mensaje', res.mensaje);
         } else {
@@ -142,9 +143,9 @@ const ConsultaTenencia = () => {
             'Atención',
             'Usted tiene trámites que ya no se encuentran vigentes, si ya ha realizado el pago le pedimos por favor que espere al menos dos días hábiles para que se encuentre reflejado el pago, ya que si continúa con esta acción estos trámites se recalcularán y tendrán nuevos montos a pagar, posiblemente mayores.\n\n ¿Realmente desea recalcular sus trámites que ya no se encuentran vigentes?',
             [
-              {text: 'Ok', onPress: () => submitRecalculo(params)},
+              {text: 'Si', onPress: () => submitRecalculo(params)},
               {
-                text: 'Cancel',
+                text: 'No',
                 onPress: () => console.log('.'),
               },
             ],

@@ -11,12 +11,14 @@ import {
   Text,
   View,
   Alert,
+  Share,
   Platform,
   Dimensions,
   StyleSheet,
 } from 'react-native';
 import RNFS from 'react-native-fs';
-import Pdf from 'react-native-pdf';
+//import Pdf from 'react-native-pdf';
+import Pdf from 'react-native-pdf-jsi';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import TemaColor from '../../hooks/TemaColor';
 import Loading from '../../src/components/Loading';
@@ -64,7 +66,6 @@ const MostrarDocto = ({urlDocumento,nombreArchivo}) => {
       );
 
       const filePath = res.path();
-      //console.log('Ruta del archivo descargado:', filePath);
       setPathArchivo(filePath);
 
       if (Platform.OS === 'android') {
@@ -77,10 +78,24 @@ const MostrarDocto = ({urlDocumento,nombreArchivo}) => {
 
       if (Platform.OS === 'ios') {
         setTimeout(() => {
-          ReactNativeBlobUtil.ios.openDocument(filePath);
+          ReactNativeBlobUtil.ios
+            .openDocument(filePath)
+            .then(() => {
+              //console.log('Documento abierto correctamente');
+            })
+            .catch(() => {
+              //console.log('Error al abrir el documento', err);
+              try {
+                Share.share({
+                  title: 'Compartir archivo',
+                  url: `file://${filePath}`,
+                });
+              } catch (er) {
+                //console.log('No se pudo compartir directo, copiando...', er);
+              }  
+            });
         }, 500);
       }
-
     } catch (e) {
         //console.log('Error al descargar:', e);
         Alert.alert('Error', 'No se pudo descargar el archivo.');
@@ -88,9 +103,8 @@ const MostrarDocto = ({urlDocumento,nombreArchivo}) => {
       setLoading(false);
     }
   };
-  //const source = pathArchivo ? { uri: `file://${pathArchivo}` } : null;
-  const source = pathArchivo ? { uri: `file://${pathArchivo}`, cache: true } : null;
 
+  const source = pathArchivo ? { uri: `file://${pathArchivo}`, cache: true } : null;
 
   return (
     <View style={styles.container}>
@@ -100,13 +114,12 @@ const MostrarDocto = ({urlDocumento,nombreArchivo}) => {
         <View >
           <Pdf
             source={source}
-            onError={(error) => {
+            onError={() => {
               //console.log(`No es posible ver el archivo descargado: ${error}`);
               Alert.alert('Error', 'No es posible ver el archivo descargado');
             }}
             style={styles.pdf}
-            fitPolicy={0}
-            enablePaging={true}
+            pagingEnabled={true}
           />
         </View>
       ) : !loading && !source ? (

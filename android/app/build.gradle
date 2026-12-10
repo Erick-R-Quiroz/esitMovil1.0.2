@@ -82,8 +82,8 @@ android {
         applicationId "com.esitmovil"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 33
-        versionName "1.0.1"
+        versionCode 34
+        versionName "1.0.2"
     }
     signingConfigs {
         debug {
@@ -124,6 +124,9 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+
+    // For animated GIF support
+    implementation 'com.facebook.fresco:animated-gif:3.6.0'
 }
 
 apply from: "../../node_modules/react-native-vector-icons/fonts.gradle" 

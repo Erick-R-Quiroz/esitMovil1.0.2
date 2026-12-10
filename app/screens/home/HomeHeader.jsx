@@ -22,8 +22,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
 } from 'react-native';
-import { useDispatch } from 'react-redux';
-import { useSelector } from 'react-redux';
+import { useDispatch,useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { AutocompleteDropdownContextProvider, AutocompleteDropdown} from 'react-native-autocomplete-dropdown';
@@ -33,12 +32,12 @@ import Loading from '../../src/components/Loading';
 import { url_esit } from '../../constants/conexion';
 import { modificarDatos } from '../../store/reducers';
 import { ordenarParametros } from '../../src/utils/Funciones';
-import { AbrirVentana, ResetearVentana } from '../../navigation/NavigationUtils';
+import { AbrirVentana, ResetearVentana, AbrirVentanaParams } from '../../navigation/NavigationUtils';
 import { ReemplazarVentana } from '../../navigation/NavigationUtils';
 
 
 
-const HomeHeader = ({ menuAbierto, tareas, controlMenuHeader,sesion }) => {
+const HomeHeader = ({ menuAbierto, tareas,mensajes,setMensajes,controlMenuHeader,sesion }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const colores = TemaColor();
@@ -68,7 +67,7 @@ const HomeHeader = ({ menuAbierto, tareas, controlMenuHeader,sesion }) => {
       controlMenuHeader.current?.clear(); 
       AbrirVentana(navigation,tareaSeleccionada.accion);
     }
-   }, [controlMenuHeader, navigation, tareaSeleccionada]);
+  }, [controlMenuHeader, navigation, tareaSeleccionada]);
 
   //Borrar los datos si se cierra la ventana de Iniciar Sesion 
   useEffect(() => {
@@ -129,13 +128,13 @@ const HomeHeader = ({ menuAbierto, tareas, controlMenuHeader,sesion }) => {
     })
       .then(response => response.json())
       .then(res => {
-        //console.log("res: ",res);
+        //console.log("Respuesta inicio sesion: ",res);
         setBotonSesion(false);
         setLoading(false);
         setClave('');
         setTimeout(async () => {
           const dataC = res;
-          //console.log("Respuesta: ",dataC);
+          //console.log("Respuesta inicio sesion 2: ",dataC);
           if (dataC.estatus_acceso.toUpperCase() === 'SI') {    
             if (dataC.estatus_sesion.toUpperCase() === 'SI') {
               const data = {
@@ -187,7 +186,7 @@ const HomeHeader = ({ menuAbierto, tareas, controlMenuHeader,sesion }) => {
         let params = {
           i_esc1: usuario.trim(),
           i_bloq_mayus: clave.trim(),
-          version: '1.0.0',
+          version: '1.0.2',
         };
         post(ordenarParametros(params));
       } else {
@@ -217,7 +216,6 @@ const HomeHeader = ({ menuAbierto, tareas, controlMenuHeader,sesion }) => {
         <Loading visible={loading} texto="Enviando..." />
         <Pressable
           style={({ pressed }) => [
-            styles.button,
             {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }]},
           ]}
           onPress={() => {navigation.openDrawer(); menuAbierto();}}
@@ -243,7 +241,7 @@ const HomeHeader = ({ menuAbierto, tareas, controlMenuHeader,sesion }) => {
             placeholder: 'Buscar...',
             autoCorrect: false,
             autoCapitalize: 'none',
-            maxLength: 50,
+            maxLength: 50,     
             style: { color: colores.TEXTO, fontWeight: 'bold'},
             onSubmitEditing: (event) => {
               const texto = event.nativeEvent.text.toLowerCase().trim();
@@ -261,21 +259,39 @@ const HomeHeader = ({ menuAbierto, tareas, controlMenuHeader,sesion }) => {
           suggestionsListContainerStyle={styles.suggestionsListContainer}
           emptyResultText="No hay resultados"
           renderItem={(item) => (
-            <View style={{ padding: 10, height: 55 }}>
+            <View style={{ padding: 10, height: 60 }}>
               <Text style={{ fontSize: 15, color: colores.TEXTO}}>{item.title}</Text>
             </View>
           )}
         />
         </AutocompleteDropdownContextProvider>
 
+      {mensajes === true && (
         <Pressable
           style={({ pressed }) => [
-            styles.button,
+            {marginRight: 3},
+            {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }],},
+          ]}
+          onPress={() => {
+            AbrirVentanaParams(navigation,'MensajesPendientesCon',{}
+            );
+          }} 
+        >
+          <Image
+            source={require('../../assets/images/campana.gif')}
+            style={{ width: 40, height: 40}}
+          />
+        </Pressable>
+      )}
+      
+        <Pressable
+          style={({ pressed }) => [
+            {paddingLeft: 5},
             {transform: pressed ? [{ scale: 0.90 }] : [{ scale: 1 }],},
           ]}
           onPress={() => {sesion ? (setModalInfo(true)): (setModalVisible(true))}}
         >
-          <Icon name="person-circle" size={45} color= {sesion ? ('green'):('white')} />
+          <Icon name="person-circle" size={48} color= {sesion ? ('green'):('white')} />
         </Pressable>
       </ImageBackground>
     </TouchableWithoutFeedback>
@@ -456,23 +472,23 @@ const createStyles = (colores) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
     elevation: 4,
     borderBottomWidth:  3,
     zIndex: 200,
   },
   imagen: {
-    width: 50,
-    height: 50,
+    width: 48,
+    height: 48,
   },
   inputContaier: {
     backgroundColor: colores.COLOR_1,
-    borderRadius: 10,
+    borderRadius: 15,
     width: '90%',
   },
   suggestionsListContainer:{
     backgroundColor: colores.COLOR_2,
-    maxHeight: 169,
+    maxHeight: 175,
   },
  modalBackground: {
     flex: 1,
@@ -537,6 +553,3 @@ const createStyles = (colores) => StyleSheet.create({
 });
 
 export default HomeHeader;
-
-
-

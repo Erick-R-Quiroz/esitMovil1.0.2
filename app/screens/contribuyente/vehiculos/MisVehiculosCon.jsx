@@ -27,8 +27,8 @@ import { useNavigation } from '@react-navigation/native';
 import {Table, Row, TableWrapper} from 'react-native-table-component';
 import TemaColor from '../../../hooks/TemaColor';
 import Header from '../../../src/components/Header';
-import { url_esit } from '../../../constants/conexion';
 import Loading from '../../../src/components/Loading';
+import { url_esit } from '../../../constants/conexion';
 import { ordenarParametros, permisosGuardarImagen } from '../../../src/utils/Funciones';
 import { ResetearVentana,AbrirVentanaParams } from '../../../navigation/NavigationUtils';
 
@@ -68,25 +68,28 @@ const MisVehiculosCon = ()  => {
         body: ordenarParametros(params),
       },
     )
-      .then(response => response.text())
+      .then(response => {
+        return response.json()
+        //PENDIENTE15 (SESION INVALIDADA, PARA MIS VEHICULOS CON)
+        .catch(err => {
+          console.warn('Sesion Invalidada:', err);
+          Alert.alert('Error', 'La sesión ha terminado.');
+          ResetearVentana(navigation,'DrawerNavigator')
+          return null;
+        });
+      })
       .then(res => {
+        if (!res) {
+          setLoading(false);
+          return;
+        }
+        //console.log("Respuesta mis vehiculos: ",res);
         setLoading(false);
         setTimeout(() => {
-          //se extrae el JSON y se quita el <script>
-          const jsonInicio = res.indexOf("{", res.indexOf("</script>"));
-          if (jsonInicio < 1){
-            Alert.alert('Error', 'La sesión ha terminado.');
-            ResetearVentana(navigation,'DrawerNavigator')
-            return null;
-          }
-          const jsonFinal = res.lastIndexOf("}") + 1;
-          const jsonT = res.slice(jsonInicio, jsonFinal);
-          const response = JSON.parse(jsonT);
-
-          if (response.alerta) {
-            Alert.alert('Mensaje', response.alerta);
+          if (res.alerta) {
+            Alert.alert('Mensaje', res.alerta);
           } else {
-            const listaVehiculos = response.vehiculos.map(item => {
+            const listaVehiculos = res.vehiculos.map(item => {
               const {NUM_PLACA, MARCA_MODELO, ANIO_MODELO, SIT_FISCAL,NUM_SERIE,CODIGO_VEHICULAR,TIPO_TRANSPORTE,CLASE_TIPO,PROCEDENCIA} = item;
               const imagen = (
                   <Image
@@ -97,7 +100,7 @@ const MisVehiculosCon = ()  => {
               );
               return [imagen,NUM_PLACA,MARCA_MODELO,ANIO_MODELO,SIT_FISCAL,NUM_SERIE,CODIGO_VEHICULAR,TIPO_TRANSPORTE,CLASE_TIPO,PROCEDENCIA];
             });
-            //console.log("Data tabla: ",listaVehiculos);
+            //console.log("Data tabla mis vehiculos: ",listaVehiculos);
             setVehiculos(listaVehiculos);
           }
         }, 100);
@@ -220,8 +223,8 @@ const MisVehiculosCon = ()  => {
                 'Mensaje',
                 'Usted tiene trámites que ya no se encuentran vigentes, si ya ha realizado el pago le pedimos por favor que espere al menos dos días hábiles para que se encuentre reflejado el pago, ya que si continúa con esta acción estos trámites se recalcularán y tendrán nuevos montos a pagar, posiblemente mayores.\n\n ¿Realmente desea recalcular sus trámites que ya no se encuentran vigentes?',
                 [
-                  { text: 'Ok', onPress: () => submitRecalculo(params, paramsHash, sesion_id) },
-                  { text: 'Cancel',
+                  { text: 'Si', onPress: () => submitRecalculo(params, paramsHash, sesion_id) },
+                  { text: 'No',
                     onPress: () => console.log('.'),
                   },
                 ],
@@ -259,6 +262,7 @@ const MisVehiculosCon = ()  => {
       let params = {
         placa: item[1],
         num_serie: item[5],
+        validar_vehiculo: 'SI'
       };
       let paramsHash = {
         placa: item[1],

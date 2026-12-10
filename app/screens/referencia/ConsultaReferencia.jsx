@@ -56,7 +56,7 @@ const ConsultaReferencia = () => {
     )
       .then(response => response.json())
       .then(res => {
-        //console.log("!Respuesta: ",res);
+        //console.log("Respuesta consulta referencia: ",res);
         setLoading(false);
         setTimeout(() => {
           if (res.mensaje) {

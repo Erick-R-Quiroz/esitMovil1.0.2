@@ -48,5 +48,5 @@ export const ResetearVentana = (navigation, routeName) => {
 //Regresar a la pantalla inicial, en este caso el Menu inicial
 export const RegresarVentanaInicio = (navigation) => {
   navigation.popToTop();
-  //console.log('Regresar a ventana inicial.');
+  //console.log('REGRESAR A VENTANA INICIAL.');
 };

@@ -93,7 +93,7 @@ const PlacasDuplicadasUsu = ({route}) => {
         .then(res => {
       */
         setLoading(false);
-        //console.log(res);
+        //console.log("Respuesta recalculo duplicadas Usu: ",res);
         setTimeout(() => {
           if (res.placa_duplicada === 'SI') {
             AbrirVentanaParams(navigation, 'PlacasDuplicadasUsu', {
@@ -148,7 +148,7 @@ const PlacasDuplicadasUsu = ({route}) => {
       },
     )
       .then(response => {
-        //console.log("respuesta: ",response);
+        //console.log("Respuesta duplicadas Usu: ",response);
         if (response.status === 404) {
           Alert.alert('Error', 'Por favor, actualice a la versión más reciente de esta aplicación para continuar.');
           return null;
@@ -171,7 +171,6 @@ const PlacasDuplicadasUsu = ({route}) => {
           .then(response => response.json())
           .then(res => {
         */
-        //console.log(res);
         setLoading(false);
         setTimeout(() => {
           if (res.recalcular === 'SI') {
@@ -179,8 +178,8 @@ const PlacasDuplicadasUsu = ({route}) => {
                 'Mensaje',
                 'Usted tiene trámites que ya no se encuentran vigentes, si ya ha realizado el pago le pedimos por favor que espere al menos dos días hábiles para que se encuentre reflejado el pago, ya que si continúa con esta acción estos trámites se recalcularán y tendrán nuevos montos a pagar, posiblemente mayores.\n\n ¿Realmente desea recalcular sus trámites que ya no se encuentran vigentes?',
                 [
-                  { text: 'Ok', onPress: () => submitRecalculo(params, paramsHash, sesion_id) },
-                  { text: 'Cancel',
+                  { text: 'Si', onPress: () => submitRecalculo(params, paramsHash, sesion_id) },
+                  { text: 'No',
                     onPress: () => console.log('.'),
                   },
                 ],
@@ -206,7 +205,7 @@ const PlacasDuplicadasUsu = ({route}) => {
         }, 100);
       })
       .catch(e => {
-        //console.log(e);
+        //console.error(e);
         setLoading(false);
         setTimeout(() => {
           Alert.alert(
