@@ -1,28 +1,38 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+/*
+*-------------------------------* App.js *-------------------------*
+* Desc: Archivo principal del proyecto                             *
+* Fecha: 12/06/2025                                                *
+* Autor: ERQB                                                      *
+* -----------------------------------------------------------------*
+*/
+import React from 'react';
+import { useColorScheme, StatusBar } from 'react-native';
+import { Provider } from 'react-redux';
+import { enableScreens } from 'react-native-screens';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { store } from './app/store/store';
+import AppNavigator from './app/navigation/AppNavigator'; // Componente principal para la navegación de la aplicación
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+enableScreens();
 
+const App = () => {
+  const colorScheme = useColorScheme();
+  const colorBorde = colorScheme === 'dark' ? '#1A1A1A' : '#E5E5E5'; //color de la barra
+  
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
-    </View>
+    <SafeAreaProvider>
+      <Provider store={store}>
+        <SafeAreaView style={{flex: 1}}>
+          <StatusBar
+            barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'} //iconos color
+            backgroundColor={colorBorde}
+          />
+          <AppNavigator />
+        </SafeAreaView>
+      </Provider>
+    </SafeAreaProvider>
   );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
+};
 
 export default App;
